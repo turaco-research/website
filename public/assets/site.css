@@ -146,7 +146,6 @@ h3{font-size:1.5rem}
 .support p:not(.eyebrow){color:var(--muted);max-width:44ch;margin:.9rem 0 1.2rem}
 .site-footer{background:var(--surface);border-top:1px solid var(--line);padding:44px 0 18px;font-size:.94rem}
 .footer-grid{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:1.45rem}
-.footer-grid>div:first-child p{color:var(--muted);margin-top:.65rem}
 .footer-grid h2{font:500 .79rem/1.4 var(--mono);text-transform:uppercase;margin-bottom:.75rem}
 .footer-grid>div:not(:first-child) a{display:block;margin-bottom:.35rem;width:fit-content;color:var(--muted);text-decoration:none}
 .footer-grid>div:not(:first-child) a:hover{text-decoration:underline}

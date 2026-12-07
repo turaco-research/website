@@ -62,7 +62,7 @@ ${control('Playground', { href:'/playground/', className:'header-cta', size:'sm'
 </div>
 </div></header>
 <main id="main"><div class="perimeter" aria-hidden="true"><i></i><i></i></div>${body}</main>
-<footer class="site-footer"><div class="frame"><div class="footer-grid"><div><a class="brand" href="/">${brand}</a><p>Founded and supported by <a href="https://clevaway.com/">Clevaway</a>.</p></div>
+<footer class="site-footer"><div class="frame"><div class="footer-grid"><div><a class="brand" href="/">${brand}</a></div>
 <div><h2>Explore</h2><a href="/models/">Models</a><a href="/research/">Research</a><a href="/playground/">Playground</a></div>
 <div><h2>Turaco</h2><a href="/about/">About</a><a href="/blog/">Blog</a></div>
 <div><h2>Community</h2><a href="${github}">GitHub</a><a href="${hf}">Hugging Face</a><a href="/about/#contribute">Contribute</a></div></div>
@@ -192,7 +192,7 @@ function about() {
 ${pageIntro('About Turaco Research','Every language. Every device. Everyone.','We train models for African languages that AI often overlooks. Our aim is for people to use them on the devices they already own, even where a reliable connection is hard to find.')}
 <div class="frame detail-layout"><article>
 ${pillars.map(([title,detail]) => block(title,text(detail))).join('')}
-${block('Governance and stewardship',text('Clevaway founded and supports Turaco Research. Our governance framework gives contributors and language communities a growing role in decisions.') + links([['Community repository',github + '/community'],['GitHub organisation',github]]))}
+${block('Governance and stewardship',text('Our governance framework gives contributors and language communities a growing role in decisions.') + links([['Community repository',github + '/community'],['GitHub organisation',github]]))}
 <section class="prose-section" id="contribute"><h2>Contribute</h2><p>Review speech or translation in a language you know, reproduce a result, or test a model on your hardware.</p>${links([['Start on GitHub',github + '/community'],['Explore release repositories',hf]])}</section>
 </article></div>`, '', {cardTitle:'Every language. Every device. Everyone.',category:'About Turaco',schemaType:'AboutPage',art:'bird'})
 }
