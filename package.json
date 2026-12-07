@@ -1,0 +1,27 @@
+{
+  "name": "turaco-research-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --import tsx scripts/build.mjs",
+    "dev": "npm run build && node scripts/serve.mjs",
+    "test": "node --import tsx --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15"
+  }
+}

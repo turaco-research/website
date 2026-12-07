@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-12-07",
+  "githubFollowers": 2,
+  "models": {
+    "turaco-asr-wes-base": {
+      "date": "2026-12-03",
+      "downloads": 44,
+      "revision": "23d444a7e1f47e3470616c59b6dbf0cb1ccc88e8"
+    },
+    "Turaco-8B-v0.1": {
+      "date": "2024-09-14",
+      "downloads": 140,
+      "revision": "b9e790f0415d01afbd2a5b91d086361137d15212"
+    },
+    "Turaco-E2B-it-mt-en-wes": {
+      "date": "2026-04-06",
+      "downloads": 244,
+      "revision": "c4a9b65c85df1acf15f1520eb92c6f652cf5b3db"
+    },
+    "Turaco-mt-fr-gh": {
+      "date": "2026-04-30",
+      "downloads": 41,
+      "revision": "59b218d5851c6306434831a0518d0a04813492d3"
+    },
+    "Turaco-NLLB-mt-en-wes": {
+      "date": "2026-09-22",
+      "downloads": 35,
+      "revision": "52ae07946e6cdc9d53b13b9eac04771065b3eebb"
+    },
+    "Turaco-gem-mt-en-wes": {
+      "date": "2026-09-22",
+      "downloads": 1385,
+      "revision": "695e76b466593192fc7b9853b7123f71caf52691"
+    },
+    "turaco-csm-tts-wes-1b": {
+      "date": "2026-11-16",
+      "downloads": 628,
+      "revision": "11f3547513bc5f236fad676f221d04dc60ac0cb2"
+    },
+    "turaco-nano-tts-wes": {
+      "date": "2026-11-18",
+      "downloads": 108,
+      "revision": "5b7d7e710f2c68a1cfbce92c1256f905ac340947"
+    }
+  }
+}
