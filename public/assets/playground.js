@@ -7,6 +7,7 @@ for (const player of document.querySelectorAll('[data-player]')) mountPlayer(pla
 
 const panel = document.querySelector('[data-playground]')
 const form = panel.querySelector('form')
+const preset = form.elements.preset
 const prompt = form.elements.text
 const generate = form.querySelector('[data-generate]')
 const stop = form.querySelector('[data-stop]')
@@ -30,7 +31,7 @@ function say(text, error = false) {
 }
 
 function setBusy(busy) {
-  prompt.disabled = generate.disabled = example.disabled = busy
+  preset.disabled = prompt.disabled = generate.disabled = example.disabled = busy
   stop.hidden = !busy
   panel.classList.toggle('is-preparing', busy)
   if (!busy) progress.hidden = true
@@ -45,12 +46,13 @@ function clearGeneratedFile() {
 
 function usePrompt() {
   const value = prompt.value.trim()
-  const sample = samples.find(item => item.text === value)
+  const item = samples.find(entry => entry.text === value)
+  const sample = preset.value === 'nano' ? item : preset.value === 'fako-01' ? item?.fako : undefined
   say('')
   if (loadedText === value) return
   clearGeneratedFile()
   if (sample) {
-    sampleIndex = samples.indexOf(sample)
+    sampleIndex = samples.indexOf(item)
     player.setSource('/assets/' + sample.file, sample.peaks, sample.seconds, 'Model sample')
     loadedText = value
   } else {
@@ -79,20 +81,20 @@ function bindWorker(source) {
   source.onmessage = ({ data }) => {
     if (source !== worker || !active) return
     if (data.type === 'progress') {
-      const percent = Math.min(100, Math.floor(data.loaded / downloadBytes * 100))
+      const percent = Math.min(100, Math.floor(data.loaded / downloadBytes(preset.value) * 100))
       if (progress.hidden || progress.value !== percent) say(`Preparing model files · ${percent}%`)
       progress.hidden = false
       progress.value = percent
     } else if (data.type === 'preparing' || data.type === 'generating') {
       progress.hidden = true
-      say(data.type === 'preparing' ? 'Loading Turaco Nano…' : 'Voicing your line on this device…')
+      say(data.type === 'preparing' ? 'Loading voice…' : 'Voicing your line on this device…')
     } else if (data.type === 'audio') {
       clearGeneratedFile()
       audioUrl = URL.createObjectURL(wav(data.pcm, data.sampleRate))
       player.setSource(audioUrl, peaksFromPCM(data.pcm), data.pcm.length / data.sampleRate, 'Your voice line')
       loadedText = active.text
       save.href = audioUrl
-      save.download = 'turaco-nano.wav'
+      save.download = 'turaco-' + preset.value + '.wav'
       save.hidden = false
       finishJob()
       say('Your audio is ready.')
@@ -131,7 +133,7 @@ form.addEventListener('submit', async event => {
   const job = { text }
   active = job
   setBusy(true)
-  say('Preparing Turaco Nano…')
+  say('Preparing voice…')
   progress.value = 0
   try {
     previewAssets ??= await hasPreviewAssets()
@@ -140,13 +142,19 @@ form.addEventListener('submit', async event => {
       worker = new Worker(new URL('../engine/speech.worker.js', import.meta.url), {type:'module'})
       bindWorker(worker)
     }
-    worker.postMessage({text, seed:42, localPreview:previewAssets})
+    worker.postMessage({text, preset:preset.value, seed:42, localPreview:previewAssets})
     navigator.storage?.persist?.().catch(() => {})
   } catch {
     if (active !== job) return
     finishJob()
     say('Local generation could not start. Try a sample or retry.', true)
   }
+})
+preset.addEventListener('change', () => {
+  worker?.terminate()
+  worker = undefined
+  loadedText = null
+  usePrompt()
 })
 prompt.addEventListener('input', usePrompt)
 example.addEventListener('click', () => {

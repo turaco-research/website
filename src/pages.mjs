@@ -97,7 +97,7 @@ function sectionHeader(title, action = '') {
 function home() {
   const total = number.format(counts.reduce((sum, item) => sum + item.downloads, 0))
   const strip = releases.map(model => modelCard(model, false)).join('')
-  return layout('/', 'Turaco Research · African language models built to run offline', 'Explore open-weight speech and translation models for African languages, from Cameroon Pidgin to Ghomálá. Hear Turaco Nano speak in your browser, even offline after setup.', `
+  return layout('/', 'Turaco Research · African language models built to run offline', 'Explore open-weight speech and translation models for African languages, from Cameroon Pidgin to Ghomálá. Hear Turaco Fako speak in your browser, even offline after setup.', `
 <section class="hero frame" data-motion aria-labelledby="hero-heading">
   <div class="hero-copy">
     <h1 id="hero-heading"><span class="hero-lead">African language</span> models<span class="hero-break"> </span>built to run<span class="sr-only"> offline.</span>
@@ -117,8 +117,8 @@ function home() {
   <div class="release-strip" id="release-strip" tabindex="0" role="region" aria-label="Latest model releases">${strip}</div>
 </section>
 <section class="frame section ledger-band home-demo" id="demo">
-  <div class="section-head"><div class="demo-heading"><h2>Hear Cameroon Pidgin</h2>${badge('Research preview')}</div>${link('Turaco Nano','/models/turaco-nano-tts-wes/','text-link')}</div>
-  <figure>${speechForm()}<figcaption class="helper">This is Turaco Nano’s synthetic voice. Some words and rhythms may sound unnatural.</figcaption></figure>
+  <div class="section-head"><div class="demo-heading"><h2>Hear Cameroon Pidgin</h2>${badge('Research preview')}</div>${link('Turaco Fako',hf+'/turaco-fako-tts-wes','text-link')}</div>
+  <figure>${speechForm()}<figcaption class="helper">These voices are synthetic. Some words and rhythms may sound unnatural.</figcaption></figure>
 </section>
 <section class="frame section ledger-band research-feature">
   ${sectionHeader('Inside the research',link('All research','/research/','text-link'))}
@@ -198,10 +198,12 @@ ${block('Governance and stewardship',text('Our governance framework gives contri
 }
 
 function speechForm() {
-  const [sentence, file] = samples[0]
+  const [sentence] = samples[0]
+  const file = 'fako-01.wav'
   return `<div class="speech-studio" data-playground>
     <form data-generator>
-      <label for="prompt">Write in Cameroon Pidgin</label>
+      <div class="speech-options"><label for="prompt">Write in Cameroon Pidgin</label>
+      <select name="preset" aria-label="Speech model and voice">${Array.from({length:16}, (_,i) => String(i+1).padStart(2,'0')).map(id => `<option value="fako-${id}">Fako · ${id}</option>`).join('')}<option value="nano">Nano · V1</option></select></div>
       <textarea id="prompt" name="text" rows="2" maxlength="500" required lang="wes" spellcheck="false">${escape(sentence)}</textarea>
       <div class="studio-actions">${control('Speak', {type:'submit','data-generate':'',className:'speak-button'})}${control('Cancel', {variant:'outline','data-stop':'',hidden:true})}
       <button type="button" class="next-phrase" data-example>Try another phrase <span aria-hidden="true">↻</span></button></div>
@@ -209,14 +211,14 @@ function speechForm() {
       <progress max="100" value="0" aria-label="Model download" hidden></progress><p role="status" class="demo-status" data-status></p>
     </form>
     <div class="studio-listen">${audioPlayer(file, 'Cameroon Pidgin speech', {large:true})}<a class="text-link audio-download" data-save download hidden>Download WAV</a></div>
-    <script type="application/json" data-samples>${JSON.stringify(samples.map(([text,file]) => ({text,file,...sampleWaves[file]}))).replaceAll('<','\\u003c')}</script>
+    <script type="application/json" data-samples>${JSON.stringify(samples.map(([text,file]) => ({text,file,...sampleWaves[file],fako:text===sentence ? {file:'fako-01.wav',...sampleWaves['fako-01.wav']} : undefined}))).replaceAll('<','\\u003c')}</script>
   </div>`
 }
 
 function playground() {
-  return layout('/playground/','Cameroon Pidgin text-to-speech playground','Hear Turaco Nano speak Cameroon Pidgin. Play research samples, type your own sentence, and generate audio locally in your browser after the first model download.', `
-${pageIntro('','Speech playground','Listen to Turaco Nano or write a line of your own.')}
-<section class="frame" aria-label="Try Turaco Nano">${speechForm()}</section>
+  return layout('/playground/','Cameroon Pidgin text-to-speech playground','Hear Turaco Fako speak Cameroon Pidgin. Play research samples, type your own sentence, and generate audio locally in your browser after the first model download.', `
+${pageIntro('','Speech playground','Compare Fako and Nano or write a line of your own.')}
+<section class="frame" aria-label="Try Fako and Nano">${speechForm()}</section>
 <section class="frame section" id="samples">${sectionHeader('Speech samples')}<div class="grid two">
 ${[...samples.map(([line, file]) => ['Turaco Nano',line,file]), ['Turaco CSM','I di kam na for kam.','csm-0.mp3']].map(([model, line, file]) => `<article class="card audio-card"><p class="tag">${model} · Synthetic voice</p><h3 lang="wes">“${escape(line)}”</h3>${audioPlayer(file, escape(model + ' sample, ' + line))}</article>`).join('')}</div></section>`, '<script src="/assets/playground.js" type="module"></script>', {name:'Speech playground',cardTitle:'Hear Cameroon Pidgin',category:'Speech playground',art:'tts'})
 }

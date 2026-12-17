@@ -7,14 +7,14 @@ let model
 let voice
 let busy = false
 
-async function loadModel(localPreview) {
+async function loadModel(localPreview, preset) {
   let loaded = 0
   const cache = await openModelCache()
   const progress = update => {
     loaded += update.bytes
     self.postMessage({ type: 'progress', loaded })
   }
-  const files = await Promise.all(modelAssets(localPreview).map(asset =>
+  const files = await Promise.all(modelAssets(localPreview, preset).map(asset =>
     readModelAsset(asset, progress, { cache, fetch }),
   ))
   const [weights, tokenizer, config, speaker] = files.map(file => file.bytes)
@@ -35,7 +35,7 @@ self.onmessage = async ({ data }) => {
   if (busy) return
   busy = true
   try {
-    if (!model) await loadModel(data.localPreview)
+    if (!model) await loadModel(data.localPreview, data.preset)
     self.postMessage({ type: 'generating' })
     const { pcm, sampleRate } = await synthesize(model, voice, data.text, data.seed)
     self.postMessage({ type: 'audio', pcm, sampleRate }, [pcm.buffer])
