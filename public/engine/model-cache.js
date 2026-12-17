@@ -44,7 +44,7 @@ export async function readModelAsset(asset, progress, dependencies) {
         if (done) break;
         if (offset + value.length > asset.bytes) {
             await reader.cancel();
-            throw new Error('The voice download could not be verified. Please try again.');
+            throw new Error('The model download could not be verified. Please try again.');
         }
         bytes.set(value, offset);
         offset += value.length;

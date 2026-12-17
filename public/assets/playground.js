@@ -56,7 +56,7 @@ function usePrompt() {
     player.setSource('/assets/' + sample.file, sample.peaks, sample.seconds, 'Model sample')
     loadedText = value
   } else {
-    if (loadedText !== undefined) player.setSource('', quiet, 0, 'Ready for your voice line')
+    if (loadedText !== undefined) player.setSource('', quiet, 0, 'Ready for your text')
     loadedText = undefined
   }
 }
@@ -87,11 +87,11 @@ function bindWorker(source) {
       progress.value = percent
     } else if (data.type === 'preparing' || data.type === 'generating') {
       progress.hidden = true
-      say(data.type === 'preparing' ? 'Loading voice…' : 'Voicing your line on this device…')
+      say(data.type === 'preparing' ? 'Loading model…' : 'Voicing your line on this device…')
     } else if (data.type === 'audio') {
       clearGeneratedFile()
       audioUrl = URL.createObjectURL(wav(data.pcm, data.sampleRate))
-      player.setSource(audioUrl, peaksFromPCM(data.pcm), data.pcm.length / data.sampleRate, 'Your voice line')
+      player.setSource(audioUrl, peaksFromPCM(data.pcm), data.pcm.length / data.sampleRate, 'Generated speech')
       loadedText = active.text
       save.href = audioUrl
       save.download = 'turaco-' + preset.value + '.wav'
@@ -133,7 +133,7 @@ form.addEventListener('submit', async event => {
   const job = { text }
   active = job
   setBusy(true)
-  say('Preparing voice…')
+  say('Preparing model…')
   progress.value = 0
   try {
     previewAssets ??= await hasPreviewAssets()

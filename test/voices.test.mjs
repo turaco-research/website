@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { assetsFor, presets } from '../public/engine/assets.js'
 
-test('Fako shares weights across 16 selectable voices and keeps Nano separate', () => {
+test('Fako shares weights across 16 selectable flavors and keeps Nano separate', () => {
   const first = assetsFor()
   assert.deepEqual(first, assetsFor('fako-01'))
   assert.match(first.weights.url, /turaco-fako-tts-wes/)
