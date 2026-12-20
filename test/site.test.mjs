@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { routes, snapshot } from '../src/pages.mjs'
 import { releases } from '../src/content.mjs'
-import { fetchPublicModels } from '../public/assets/hub.js'
+import { fetchPublicModels, publicReleases } from '../public/assets/hub.js'
+import { modelCard, modelMenuLink } from '../public/assets/model-list.js'
 
 test('each public checkpoint has a release page and dated download entry', () => {
   assert.deepEqual(new Set(releases.map(model => model.id)), new Set(Object.keys(snapshot.models)))
@@ -44,4 +45,46 @@ test('Hub counts are paginated, deduplicated and scoped to the organization', as
 test('partial Hub counts are rejected so the snapshot stays usable', async () => {
   const request = async () => Response.json([{id:'turaco-research/something'}])
   await assert.rejects(() => fetchPublicModels(request), /incomplete download count/)
+})
+
+test('new Hub releases use creation time, safe organization links and the existing catalog filters', async () => {
+  const entries = [
+    {id:'turaco-research/earlier', downloads:7, createdAt:'2026-01-03T08:00:00Z', pipeline_tag:'text-to-speech'},
+    {id:'turaco-research/unlisted', downloads:2, private:true},
+    {id:'turaco-research/..', downloads:1},
+    {id:'turaco-research/<script>', downloads:1},
+    {id:'turaco-research/unknown', downloads:1, createdAt:'invalid', pipeline_tag:'other'},
+    {id:'turaco-research/new', downloads:0, createdAt:'2026-01-03T15:00:00Z', pipeline_tag:'automatic-speech-recognition', tags:['wes']},
+  ]
+  const results = publicReleases(await fetchPublicModels(async () => Response.json(entries)))
+  assert.deepEqual(results.map(model => model.id), ['new','earlier','unknown'])
+  const [latest, earlier, other] = results
+  assert.equal(latest.type, 'Speech recognition')
+  assert.equal(earlier.type, 'Text to speech')
+  assert.equal(other.type, 'Other')
+  assert.doesNotMatch(modelCard(other), /<time/)
+  for (const html of [modelMenuLink(latest), modelCard(latest), modelCard(latest, false)]) {
+    assert.ok(html.includes('href="https://huggingface.co/turaco-research/new"'))
+    assert.ok(html.includes('data-model-id="new"'))
+  }
+  assert.match(modelCard(latest), /visual-asr/)
+  assert.match(modelCard(latest), /data-type="Speech recognition"/)
+  assert.match(modelCard(latest), /datetime="2026-01-03"/)
+  assert.match(modelCard(latest), /0 downloads/)
+  assert.doesNotMatch(modelCard(latest, false), /visual-asr/)
+})
+
+test('the offline menu, homepage and catalog include the same dated releases and keep local pages', () => {
+  const expected = [...releases].sort((a,b) => snapshot.models[b.id].date.localeCompare(snapshot.models[a.id].date)).map(model => model.id)
+  const ids = html => Array.from(html.matchAll(/data-model-id="([^"]+)"/g), match => match[1])
+  for (const [path,html] of routes) {
+    assert.deepEqual(ids(html.split('</nav>')[0]), expected, path)
+    if (path === '/' || path === '/models/') assert.deepEqual(ids(html.split('</nav>')[1]), expected, path)
+  }
+  const kongossa = routes.get('/models/turaco-kongossa-asr-wes/')
+  assert.match(kongossa, /<h1>Turaco Kongossa<\/h1>/)
+  assert.match(kongossa, /automatic-speech-recognition/)
+  assert.match(kongossa, /454 recordings/)
+  assert.match(kongossa, /22\.10%/)
+  assert.match(routes.get('/models/turaco-fako-tts-wes/'), /href="\/playground\/"[^>]*>Try in browser/)
 })

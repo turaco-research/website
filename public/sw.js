@@ -1,6 +1,6 @@
 const cacheName = 'turaco-playground-v2'
 const shell = [
-  '/playground/', '/assets/ui.css', '/assets/site.css', '/assets/site.js', '/assets/hub.js', '/assets/wave-player.js', '/assets/waveform.js', '/assets/playground.js',
+  '/playground/', '/assets/ui.css', '/assets/site.css', '/assets/site.js', '/assets/hub.js', '/assets/model-list.js', '/assets/wave-player.js', '/assets/waveform.js', '/assets/playground.js',
   '/assets/favicon.png', '/assets/space-grotesk.woff2', '/assets/geist-latin.woff2', '/assets/jetbrains-mono.woff2',
   '/assets/fako-01.wav', '/assets/nano-00.mp3', '/assets/nano-01.mp3', '/assets/nano-02.mp3', '/assets/csm-0.mp3',
   '/engine/speech.worker.js', '/engine/assets.js', '/engine/model-cache.js', '/engine/wav.js',

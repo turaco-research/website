@@ -9,6 +9,48 @@ export const samples = [
 
 export const releases = [
   {
+    id: 'turaco-kongossa-asr-wes', name: 'Turaco Kongossa', short: 'Turaco Kongossa', type: 'Speech recognition', language: 'Cameroon Pidgin English', art: 'asr',
+    pitch: 'Turns short recordings into written Cameroon Pidgin.',
+    searchDescription: 'Transcribe Cameroon Pidgin speech locally with Turaco Kongossa. Compare word error rates with Turaco ASR Base on the same 454 recordings and try the Python example.',
+    story: 'In Cameroon, “kongossa” means gossip. We wanted a model that could pick up local expressions and write them down in Pidgin.',
+    package: 'Kongossa is our most accurate Cameroon Pidgin recognizer on this test. The release includes the weights, processor, decoding settings and evaluation data. After the first download you can transcribe locally.',
+    comparison: {
+      summary: 'We transcribed the same 454 recordings with both models. Lower error rates are better.',
+      scores: [
+        ['Turaco ASR Base', 'Greedy', '37.10%', '21.26%'],
+        ['Kongossa', 'Greedy · default', '22.10%', '11.35%'],
+        ['Kongossa', 'Five beams', '20.12%', '10.35%'],
+      ],
+    },
+    data: 'We fine-tuned OpenAI Whisper Small on 8,464 Common Voice 27.0 clips. Those 9.62 hours of read speech cover 16 speaker IDs. We kept all recordings of each sentence in the same split.',
+    evaluation: 'The 50 test sentences were new, but speakers overlapped with training. The scores tell us how well Kongossa handles new sentences read by familiar voices. Conversations, unfamiliar voices and noisy audio need separate testing. We tested five-beam decoding in a separate run on an NVIDIA L4.',
+    codeIntro: 'Install PyTorch, Transformers 4.57.6 and SoundFile. Use a 16 kHz WAV file up to 30 seconds long. The English language setting matches training. The transcript stays in Pidgin.',
+    code: [
+      'import soundfile as sf',
+      'from transformers import pipeline',
+      '',
+      'audio, rate = sf.read("speech.wav", dtype="float32", always_2d=True)',
+      'assert rate == 16000 and 0 < len(audio) <= 30 * rate',
+      'asr = pipeline("automatic-speech-recognition",',
+      '               model="turaco-research/turaco-kongossa-asr-wes")',
+      'settings = {"language": "en", "task": "transcribe", "num_beams": 1}',
+      'print(asr(audio.mean(axis=1), generate_kwargs=settings)["text"])',
+    ].join('\n'),
+    source: github + '/turaco-kongossa-asr-wes',
+    upstream: ['OpenAI Whisper Small', 'https://huggingface.co/openai/whisper-small'],
+  },
+  {
+    id: 'turaco-fako-tts-wes', name: 'Turaco Fako', short: 'Turaco Fako', type: 'Text to speech', language: 'Cameroon Pidgin English', art: 'tts',
+    pitch: 'Reads Cameroon Pidgin aloud with 16 voice flavors.',
+    searchDescription: 'Hear Turaco Fako read Cameroon Pidgin aloud. Try 16 voice flavors in your browser and explore the model’s training data, local performance and Q8 weights.',
+    package: 'Fako generates 24 kHz speech on a CPU. All 16 flavors share one set of weights, so you can switch between them without downloading the model again.',
+    metrics: [['177 MB', 'Q8 browser weights'], ['109.5M', 'Parameters including codec'], ['16', 'Voice flavors']],
+    data: 'We trained Fako on 8,096 Common Voice 27.0 clips, covering 9.23 hours of Cameroon Pidgin from 16 speaker IDs. Each flavor uses a reference from a different speaker.',
+    evaluation: 'On 50 unseen sentences, the default flavor produced its first audio in a median of 168 ms after loading on a four-core CPU worker. Timing excludes downloads and playback buffering. The flavors can sound similar. Native speakers have yet to rate pronunciation and naturalness.',
+    license: 'CC BY 4.0', upstream: ['Turaco Nano V1', hf + '/turaco-nano-tts-wes'],
+    demo: ['/playground/', 'Try in browser'],
+  },
+  {
     id: 'turaco-asr-wes-base', name: 'turaco-asr-wes-base', short: 'Turaco ASR', type: 'Speech recognition', language: 'Cameroon Pidgin English', art: 'asr',
     pitch: 'Transcribes Cameroon Pidgin English speech.',
     searchDescription: 'Transcribe Cameroon Pidgin English with turaco-asr-wes-base. Review training data, inference code, and the 40.02% word error rate on 322 held-out recordings.',

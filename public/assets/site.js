@@ -1,4 +1,5 @@
-import { fetchPublicModels } from './hub.js'
+import { fetchPublicModels, publicReleases } from './hub.js'
+import { modelCard, modelMenuLink } from './model-list.js'
 
 document.documentElement.classList.add('has-js')
 const menu = document.querySelector('.nav-toggle')
@@ -95,57 +96,68 @@ if (filters) {
   })
 }
 
-const statNodes = document.querySelectorAll('[data-total], [data-model-count], [data-download-id]')
 const formatter = new Intl.NumberFormat('en')
-function appendNewModel(id, model) {
-  const card = document.createElement('article')
-  card.className = 'card model-card'
-  card.dataset.modelCard = ''
-  card.dataset.type = ({'automatic-speech-recognition':'Speech recognition','text-to-speech':'Text to speech',translation:'Translation','text-generation':'Language model'})[model.pipeline_tag] || 'Other'
-  const body = document.createElement('div')
-  body.className = 'card-body'
-  const title = document.createElement('h3')
-  const link = document.createElement('a')
-  link.textContent = id
-  link.href = 'https://huggingface.co/' + model.id
-  title.append(link)
-  const detail = document.createElement('p')
-  detail.textContent = card.dataset.type === 'Other' ? 'Public model repository' : card.dataset.type
-  const foot = document.createElement('div')
-  foot.className = 'card-foot'
-  foot.textContent = formatter.format(model.downloads) + ' downloads'
-  body.append(title, detail, foot)
-  card.append(body)
-  catalog.append(card)
+const strip = document.getElementById('release-strip')
+const menuList = modelNavigation.querySelector('.model-menu-list')
+
+// Reuse curated markup, including demos, internal links and the current page marker.
+function syncList(list, releases, render) {
+  const existing = new Map([...list.children].map(node => [node.dataset.modelId, node]))
+  const template = document.createElement('template')
+  for (const [index, model] of releases.entries()) {
+    let node = existing.get(model.id)
+    if (node) {
+      existing.delete(model.id)
+    } else {
+      template.innerHTML = render(model)
+      node = template.content.firstElementChild
+    }
+    const current = list.children[index]
+    if (current !== node) list.insertBefore(node, current ?? null)
+  }
+  for (const node of existing.values()) node.remove()
 }
 
-if (statNodes.length) {
-  fetchPublicModels(fetch, AbortSignal.timeout(7000)).then(models => {
-    const total = [...models.values()].reduce((sum, item) => sum + item.downloads, 0)
-    const catalogIds = new Set()
-    for (const node of statNodes) {
-      if ('total' in node.dataset) {
-        node.textContent = formatter.format(total)
-        if (node.closest('a')) node.closest('a').title = 'Hugging Face downloads in the past 30 days'
-      }
-      if ('modelCount' in node.dataset) node.textContent = formatter.format(models.size)
-      if (node.dataset.downloadId) {
-        const id = node.dataset.downloadId
-        catalogIds.add(id)
-        node.textContent = models.has(id) ? formatter.format(models.get(id).downloads) + ' downloads' : 'Count unavailable'
-      }
-    }
-    const source = document.querySelector('[data-stats-source]')
-    if (source) source.textContent = 'Live from Hugging Face.'
-    if (catalog) {
-      for (const [id, model] of models) if (!catalogIds.has(id)) appendNewModel(id, model)
-      filterFromHash()
-    }
-  }).catch(() => {
-    const source = document.querySelector('[data-stats-source]')
-    if (source) source.append(' Live counts unavailable.')
-  })
+async function refreshModels() {
+  const source = document.querySelector('[data-stats-source]')
+  let models
+  try {
+    models = await fetchPublicModels(fetch, AbortSignal.timeout?.(8000))
+  } catch {
+    // All pages already include a dated catalog, even when the Hub is offline.
+    if (source) source.append(' Live data unavailable.')
+    return
+  }
+
+  const releases = publicReleases(models)
+  syncList(menuList, releases, modelMenuLink)
+  if (catalog) {
+    syncList(catalog, releases, modelCard)
+    filterFromHash()
+  }
+  if (strip) {
+    const atStart = strip.scrollLeft === 0
+    syncList(strip, releases, model => modelCard(model, false))
+    // Scroll snapping can otherwise keep the old first card in view.
+    if (atStart) strip.scrollTo({ left:0, behavior:'instant' })
+  }
+
+  const total = releases.reduce((sum, item) => sum + item.downloads, 0)
+  for (const node of document.querySelectorAll('[data-total]')) {
+    node.textContent = formatter.format(total)
+    const link = node.closest('a')
+    if (link) link.title = 'Hugging Face downloads in the past 30 days'
+  }
+  for (const node of document.querySelectorAll('[data-model-count]')) {
+    node.textContent = formatter.format(models.size)
+  }
+  for (const node of document.querySelectorAll('[data-download-id]')) {
+    const model = models.get(node.dataset.downloadId)
+    node.textContent = model ? formatter.format(model.downloads) + ' downloads' : 'Count unavailable'
+  }
+  if (source) source.textContent = 'Live from Hugging Face.'
 }
+refreshModels()
 
 const followers = document.querySelector('[data-followers]')
 if (followers) {
@@ -225,7 +237,6 @@ if (motion) {
   updateMotion()
 }
 
-const strip = document.getElementById('release-strip')
 if (strip) {
   let drag
   let suppressClick = false

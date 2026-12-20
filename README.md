@@ -30,7 +30,11 @@ Turaco Nano uses the release's Q8 model and the Phonon 0.7.1 WASM runtime. The f
 
 ### Model catalog and downloads
 
-Edit `src/content.mjs` for articles, curated release summaries and site links. Update `src/release-snapshot.json` with curated release revisions and a fresh dated offline snapshot as releases change. The live catalog requests Hugging Face's public models API and follows pagination. It sums the Hub's rolling 30-day count across public repositories, and includes newly listed repositories with direct Hub links. This measures requests counted by the Hub, so repeat model downloads can contribute to the total.
+Publish a public model under `turaco-research` on Hugging Face. Once the Hub lists it, visitors see it in Latest releases, the Models menu on every page and the model catalog. The site checks the public API on page load, follows pagination and sorts by repository creation time. No token, paid plan or redeploy is required. Set the model card’s `pipeline_tag` and language tags for accurate filtering and summaries.
+
+New entries open the Hugging Face model card. To give a release a dedicated page, custom copy or a demo, add its details to `src/content.mjs` and its dated counts and revision to `src/release-snapshot.json`. These entries render at build time with share images and remain visible without JavaScript or when the Hub is unavailable.
+
+Download totals sum the Hub’s rolling 30-day counts across public repositories. Repeat downloads can contribute to the total.
 
 - [Turaco Research on Hugging Face](https://huggingface.co/turaco-research)
 - [Hugging Face download counting](https://huggingface.co/docs/hub/models-download-stats)

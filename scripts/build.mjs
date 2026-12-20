@@ -48,5 +48,5 @@ for (const directory of ['assets', 'engine']) {
 version.update(routes.get('/playground/'))
 const swPath = path.join(output, 'sw.js')
 const worker = await readFile(swPath, 'utf8')
-await writeFile(swPath, worker.replace('turaco-playground-v1', 'turaco-playground-' + version.digest('hex').slice(0, 12)))
+await writeFile(swPath, worker.replace(/turaco-playground-v\d+/, 'turaco-playground-' + version.digest('hex').slice(0, 12)))
 console.log(`Built ${routes.size} pages in dist/`)

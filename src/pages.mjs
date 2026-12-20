@@ -1,5 +1,6 @@
 import { deployment, escape, renderHead } from './seo.mjs'
-import { hf, github, corpus, samples, releases, articles, pillars } from './content.mjs'
+import { modelCard, modelMenuLink, modelPath } from '../public/assets/model-list.js'
+import { hf, github, corpus, samples, releases as curated, articles, pillars } from './content.mjs'
 import { readFileSync } from 'node:fs'
 import { audioPlayer, sampleWaves } from './audio-player.mjs'
 import { control, badge } from './components/static-ui.jsx'
@@ -8,12 +9,13 @@ export const snapshot = JSON.parse(readFileSync(new URL('./release-snapshot.json
 export { escape } from './seo.mjs'
 export const publicSite = deployment(process.env)
 export const pageMetadata = new Map()
+const releases = curated.map(model => ({ ...model, ...snapshot.models[model.id] }))
+  .sort((a,b) => b.date.localeCompare(a.date))
 const counts = Object.values(snapshot.models)
 const number = new Intl.NumberFormat('en')
 const date = new Intl.DateTimeFormat('en', {dateStyle:'medium',timeZone:'UTC'})
 const nav = [['Research','/research/'],['Blog','/blog/'],['About','/about/']]
 const brand = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Turaco <span>Research</span></span>'
-const modelPath = model => '/models/' + model.id.toLowerCase() + '/'
 const modelHub = model => hf + '/' + model.id
 const link = (label, href, styling = 'button secondary') => styling === 'text-link'
   ? `<a class="text-link" href="${escape(href)}">${escape(label)}</a>`
@@ -24,23 +26,12 @@ const text = value => `<p>${escape(value)}</p>`
 const statCells = metrics => `<dl class="metric-grid">${metrics.map(([value, name]) => `<div><dt>${escape(name)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`
 const links = items => `<div class="actions">${items.map(([label, href]) => link(label, href)).join('')}</div>`
 
-function visual(type) {
-  const pattern = type === 'tts'
-    ? [12,26,21,49,66,34,72,93,49,24,52,79,34,67,86,52,29,53,33,12]
-    : Array.from({length: 37}, (_, i) => 15 + Math.round(69 * Math.abs(Math.sin(i * 5 + 2)) * Math.abs(Math.sin(i * 0.13))))
-  return `<div aria-hidden="true" class="visual visual-${type}"><div class="visual-grid"></div>${type === 'tts' || type === 'asr'
-    ? `<div class="bars">${pattern.map(height => `<i style="--height:${height}%"></i>`).join('')}</div>`
-    : '<div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>'}</div>`
-}
-
 const hubLogo = '<img class="hub-logo" alt="Hugging Face" src="/assets/huggingface.svg" width="18" height="17">'
 const githubLogo = '<svg aria-hidden="true" class="github-logo" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>'
 
 function modelsNav(path) {
   return `<details class="models-nav"><summary>Models<span class="nav-chevron" aria-hidden="true"></span></summary>
-    <div class="model-menu"><div class="model-menu-list">${releases.map(model =>
-      `<a href="${modelPath(model)}"${path === modelPath(model) ? ' aria-current="page"' : ''}><strong>${escape(model.name)}</strong><small>${escape(model.type)}</small></a>`
-    ).join('')}</div><a class="menu-all" href="/models/"${path === '/models/' ? ' aria-current="page"' : ''}>All models <span aria-hidden="true">→</span></a></div></details>`
+    <div class="model-menu"><div class="model-menu-list">${releases.map(model => modelMenuLink(model, path)).join('')}</div><a class="menu-all" href="/models/"${path === '/models/' ? ' aria-current="page"' : ''}>All models <span aria-hidden="true">→</span></a></div></details>`
 }
 
 function layout(path, title, description, body, extra = '', options = {}) {
@@ -68,14 +59,6 @@ ${control('Playground', { href:'/playground/', className:'header-cta', size:'sm'
 <div><h2>Community</h2><a href="${github}">GitHub</a><a href="${hf}">Hugging Face</a><a href="/about/#contribute">Contribute</a></div></div>
 <div class="footer-end"><span>© 2026 Turaco Research</span><a href="/privacy/">Privacy</a></div></div></footer>
 </body></html>`
-}
-
-function modelCard(model, showArt = true) {
-  const entry = snapshot.models[model.id]
-  return `<article class="card model-card" data-type="${escape(model.type)}" data-model-card>
-${showArt ? visual(model.art) : ''}<div class="card-body"><div class="card-meta"><span>${model.type}</span><time datetime="${entry.date}">${date.format(new Date(entry.date))}</time></div>
-<h3><a href="${modelPath(model)}">${escape(model.name)}</a></h3><p>${escape(model.pitch)}</p>
-<div class="card-foot"><span data-download-id="${model.id}" title="Hugging Face rolling 30-day downloads">${number.format(entry.downloads)} downloads</span>${link(model.demo ? model.demo[1] : 'Release details', model.demo ? model.demo[0] : modelPath(model), 'text-link')}</div></div></article>`
 }
 
 function editorialRow(title, summary, category, href) {
@@ -117,7 +100,7 @@ function home() {
   <div class="release-strip" id="release-strip" tabindex="0" role="region" aria-label="Latest model releases">${strip}</div>
 </section>
 <section class="frame section ledger-band home-demo" id="demo">
-  <div class="section-head"><div class="demo-heading"><h2>Hear Cameroon Pidgin</h2>${badge('Research preview')}</div>${link('Turaco Fako',hf+'/turaco-fako-tts-wes','text-link')}</div>
+  <div class="section-head"><div class="demo-heading"><h2>Hear Cameroon Pidgin</h2>${badge('Research preview')}</div>${link('Turaco Fako','/models/turaco-fako-tts-wes/','text-link')}</div>
   <figure>${speechForm()}<figcaption class="helper">Fako’s 16 flavors can sound similar. This speech is synthetic and some words may sound unnatural.</figcaption></figure>
 </section>
 <section class="frame section ledger-band research-feature">
@@ -137,6 +120,16 @@ ${pageIntro('','Models','Speech recognition, text to speech, and translation.')}
 <div class="grid three" data-catalog>${releases.map(model => modelCard(model)).join('')}</div></section>`, '', {name:'Models', cardTitle:'Models for African languages',category:'Model catalog',schemaType:'CollectionPage',art:'speech'})
 }
 
+function recognitionComparison({summary, scores}) {
+  return `<table class="recognition-results">
+    <caption>${escape(summary)}</caption>
+    <thead><tr><th scope="col">Model</th><th scope="col">Word error rate</th><th scope="col">Character error rate</th></tr></thead>
+    <tbody>${scores.map(([name, decoding, wer, cer]) => `<tr>
+      <th scope="row">${escape(name)}<small>${escape(decoding)}</small></th>
+      <td>${escape(wer)}</td><td>${escape(cer)}</td>
+    </tr>`).join('')}</tbody></table>`
+}
+
 function releasePage(model) {
   const info = snapshot.models[model.id]
   const path = modelPath(model)
@@ -147,12 +140,13 @@ function releasePage(model) {
 ${pageIntro(model.type,model.name,model.name + ' ' + (model.opening ?? model.pitch[0].toLowerCase() + model.pitch.slice(1)), `<div class="actions">${source}${model.demo ? link(model.demo[1], model.demo[0]) : link('Files and versions', src + '/tree/main')}</div>`)}
 <div class="frame detail-layout"><article>
 ${model.metrics ? block('Measured results', statCells(model.metrics)) : ''}
-${block('About this release', family + text(model.package))}
+${model.comparison ? block('Measured results', recognitionComparison(model.comparison)) : ''}
+${block('About this release', (model.story ? text(model.story) : family) + text(model.package))}
 ${model.data ? block('Data and training', text(model.data) + (model.art === 'tts' || model.art === 'asr' ? link('Common Voice 27.0 · Cameroon Pidgin', corpus, 'text-link') : '')) : ''}
 ${model.evaluation ? block('Evaluation and limitations', text(model.evaluation)) : ''}
-${model.code ? block('Use the model', `<pre><code>${escape(model.code)}</code></pre>`) : ''}
+${model.code ? block('Use the model', (model.codeIntro ? text(model.codeIntro) : '') + `<pre><code>${escape(model.code)}</code></pre>` + (model.source ? link('Source code and training guide',model.source,'text-link') : '')) : ''}
 ${model.id === 'turaco-nano-tts-wes' ? block('Browser demo', text('First use downloads about 180 MB plus WebAssembly. Cached files let you run offline.') + link('Open the playground','/playground/','text-link')) : ''}
-${model.license ? block('License and attribution', text('Release license: ' + model.license + '.') + `<p>${model.name} was fine-tuned from <a href="${model.upstream[1]}">${model.upstream[0]}</a>.</p>`) : ''}
+${model.upstream ? block('License and attribution', (model.license ? text('Release license: ' + model.license + '.') : text('See the upstream model and Common Voice dataset terms.')) + `<p>${model.name} was fine-tuned from <a href="${model.upstream[1]}">${model.upstream[0]}</a>.</p>`) : ''}
 </article><aside class="factbox"><h2>Release details</h2><dl><div><dt>Language</dt><dd>${model.language}</dd></div><div><dt>Published</dt><dd><time datetime="${info.date}">${date.format(new Date(info.date))}</time></dd></div><div><dt>Downloads · past 30 days</dt><dd data-download-id="${model.id}">${number.format(info.downloads)} downloads</dd></div></dl>${link('Back to models','/models/','text-link')}</aside></div>`, '', {name:model.name, cardTitle:model.name, category:model.type, model, art:model.art, parent:{name:'Models', path:'/models/'}})
 }
 
@@ -161,6 +155,7 @@ function research() {
   return layout('/research/', 'African language AI research and datasets', 'Explore research on Cameroon Pidgin speech, French-to-Ghomálá translation, and local inference, with links to datasets, model releases, and evaluation results.', `
 ${pageIntro('','Research','Experiments in speech, translation, and local inference.')}
 <section class="frame editorial-list editorial-index" aria-label="Research projects">
+${editorialRow('Turaco Kongossa','On the same 454 Cameroon Pidgin recordings, word error rate fell from 37.10% with Turaco ASR Base to 22.10% with Kongossa.','Speech recognition','/models/turaco-kongossa-asr-wes/')}
 ${editorialRow('Cameroon Pidgin speech recognition','Tested on held-out recordings, including new speakers and prompts.','Speech recognition','/models/turaco-asr-wes-base/')}
 ${editorialRow('Cameroon Pidgin speech synthesis','A CPU model with Q8 browser weights and audio samples.','Text to speech','/models/turaco-nano-tts-wes/')}
 ${editorialRow('English to Cameroon Pidgin translation','Internal evaluation on cleaned MT560 sentence pairs.','Translation','/blog/evaluating-pidgin-translation/')}
@@ -228,7 +223,7 @@ function privacy() {
 ${pageIntro('','Privacy','')}
 <div class="frame detail-layout"><article>
 ${block('On-device generation',text('Your browser processes your text locally. It downloads model files from Hugging Face and caches them and the playground for offline use when storage allows.'))}
-${block('Public statistics',text('The site requests public model download counts from Hugging Face and the organization’s follower count from GitHub. Both services receive connection metadata.'))}
+${block('Public models and statistics',text('The site requests the public model list and download counts from Hugging Face and the organization’s follower count from GitHub. Both services receive connection metadata.'))}
 ${block('Clear stored model files',text('Clear this site’s data in your browser settings. Local generation will need to download the model again.'))}
 </article></div>`, '', {category:'Turaco Research',art:'bird'})
 }

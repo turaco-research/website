@@ -1,7 +1,8 @@
 import { github, hf } from './content.mjs'
+import { escape } from '../public/assets/model-list.js'
+export { escape }
 
 const brand = 'Turaco Research'
-export const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char])
 
 export function deployment(env) {
   const host = env.SITE_URL || env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL
